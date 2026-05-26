@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>DATASERV LoRa HVAC — Plan de Tareas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f7fa; color: #1a1a2e; font-size: 13px; }
+
+  .cover {
+    background: linear-gradient(135deg, #0d1117 0%, #1a2744 60%, #0096c7 100%);
+    color: white; padding: 60px 50px; min-height: 220px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .cover .logo { font-size: 2.4em; font-weight: 900; color: #00b4d8; letter-spacing: 2px; }
+  .cover .sub  { font-size: 1.1em; color: #90e0ef; margin-top: 4px; }
+  .cover .meta { margin-top: 24px; font-size: .85em; color: #adb5bd; }
+  .cover .meta span { margin-right: 32px; }
+
+  .body { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+
+  /* Stats bar */
+  .stats { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  .stat { background: white; border-radius: 8px; padding: 16px 22px; flex: 1; min-width: 140px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); border-left: 4px solid #00b4d8; }
+  .stat .num { font-size: 2em; font-weight: 800; color: #0096c7; }
+  .stat .lbl { font-size: .78em; color: #6c757d; margin-top: 2px; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* Section */
+  .section { margin-bottom: 36px; }
+  .section-title {
+    font-size: 1.05em; font-weight: 700; color: white;
+    background: linear-gradient(90deg, #0096c7, #0077b6);
+    padding: 10px 18px; border-radius: 6px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .fase { background: rgba(255,255,255,.2); border-radius: 4px; padding: 2px 8px; font-size: .8em; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; background: white;
+          border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.07); }
+  thead tr { background: #e8f4f8; }
+  th { text-align: left; padding: 9px 14px; font-size: .78em; text-transform: uppercase;
+       letter-spacing: .5px; color: #495057; border-bottom: 2px solid #dee2e6; }
+  td { padding: 9px 14px; border-bottom: 1px solid #f1f3f5; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fdff; }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: .75em; font-weight: 600; white-space: nowrap;
+  }
+  .badge-done    { background: #d4edda; color: #155724; }
+  .badge-pending { background: #fff3cd; color: #856404; }
+  .badge-p1      { background: #cce5ff; color: #004085; }
+  .badge-p2      { background: #e2d9f3; color: #432874; }
+  .badge-p3      { background: #fde8d8; color: #7d3700; }
+
+  .num-col { width: 42px; color: #adb5bd; font-size: .85em; }
+  .tag-col  { width: 110px; }
+
+  /* Completed icon */
+  .chk { color: #28a745; font-size: 1em; margin-right: 4px; }
+
+  /* Priority label */
+  .pri { font-size: .72em; color: #6c757d; }
+
+  /* Page break */
+  .page-break { page-break-before: always; }
+
+  /* Footer */
+  .footer { text-align: center; margin-top: 40px; padding: 20px;
+            color: #adb5bd; font-size: .78em; border-top: 1px solid #dee2e6; }
+
+  @media print {
+    body { background: white; font-size: 11px; }
+    .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .stat { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; border: 1px solid #dee2e6; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<div class="cover">
+  <div class="logo">DATASERV</div>
+  <div class="sub">Gateway LoRa HVAC — Plan de Desarrollo</div>
+  <div class="meta">
+    <span>📍 DATASERV SA DE CV — Coahuila, México</span>
+    <span>👤 Responsable: GSALINAS</span>
+    <span>📅 Abril 2026</span>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="num">33</div><div class="lbl">Tareas completadas</div></div>
+    <div class="stat"><div class="num">23</div><div class="lbl">Tareas pendientes</div></div>
+    <div class="stat"><div class="num">6</div><div class="lbl">Fases pendientes</div></div>
+    <div class="stat"><div class="num">59%</div><div class="lbl">Avance general</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- SECCIÓN 1: COMPLETADO                                       -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">✅ Tareas Implementadas <span class="fase">33 completadas</span></div>
+
+    <table>
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Área</th></tr></thead>
+      <tbody>
+        <tr><td class="num-col">01</td><td><span class="chk">✓</span>Instalación y configuración Mosquitto MQTT 2.0.11 :1883 con autenticación</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">02</td><td><span class="chk">✓</span>Instalación y configuración InfluxDB 2.8.0 :8086 — org:dataserv / bucket:hvac_data</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">03</td><td><span class="chk">✓</span>Gateway Node.js :3000 — Express + WebSocket + MQTT subscriber + InfluxDB writer</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">04</td><td><span class="chk">✓</span>Instalación y configuración Grafana :3001 — dashboard uid: dataserv-hvac</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">05</td><td><span class="chk">✓</span>PM2 para manejo de procesos Node.js con auto-restart</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">06</td><td><span class="chk">✓</span>Script start_services.sh — arranque de todos los servicios WSL2</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">07</td><td><span class="chk">✓</span>Prueba end-to-end con 3 nodos simulados (COMP01, CHIL01, MANEJ01)</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">08</td><td><span class="chk">✓</span>Fix InfluxDB writeApi: batchSize:1 + flushInterval:1000 para escritura inmediata</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">09</td><td><span class="chk">✓</span>Handlers SIGTERM/SIGINT con writeApi.close() para flush limpio</td><td><span class="badge badge-done">Backend</span></td></tr>
+        <tr><td class="num-col">10</td><td><span class="chk">✓</span>Firmware base HELTEC LoRa 32 v3 con RadioLib SX1262</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">11</td><td><span class="chk">✓</span>Fix crítico VEXT_CTRL GPIO36 LOW para activar radio SX1262 en nodo y gateway</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">12</td><td><span class="chk">✓</span>Sensor DS18B20 en GPIO26 con OneWire/DallasTemperature</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">13</td><td><span class="chk">✓</span>Transmisión LoRa JSON cada 30s: {nodo_id, equipo, temperatura, tx}</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">14</td><td><span class="chk">✓</span>Display OLED SSD1306 en nodo — temperatura, RSSI, contador TX</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">15</td><td><span class="chk">✓</span>Fix OLED: separador ASCII — eliminado carácter Unicode U+2500 corruptor</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">16</td><td><span class="chk">✓</span>Nodo SLORA001 flasheado y verificado — TX activo, 27.8°C medidos</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">17</td><td><span class="chk">✓</span>Recepción LoRa continua en gateway → parseo JSON → agrega rssi/snr → publica MQTT</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">18</td><td><span class="chk">✓</span>Conexión WiFi gateway con 2 redes configuradas (INFINITUM37B9 + INFINITUMCFB4_2.4)</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">19</td><td><span class="chk">✓</span>Reconexión automática WiFi y MQTT cada 10s si se pierde conexión</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">20</td><td><span class="chk">✓</span>Config runtime desde NVS flash — MQTT host/port/user/pass, gateway name/ID</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">21</td><td><span class="chk">✓</span>Portal web con DNS captive portal automático en modo AP</td><td><span class="badge badge-done">Portal</span></td></tr>
+        <tr><td class="num-col">22</td><td><span class="chk">✓</span>Portal — pestaña Estado: dashboard auto-refresh 3s (WiFi, MQTT, LoRa, uptime)</td><td><span class="badge badge-done">Portal</span></td></tr>
+        <tr><td class="num-col">23</td><td><span class="chk">✓</span>Portal — pestaña WiFi: configuración + escaneo de redes disponibles</td><td><span class="badge badge-done">Portal</span></td></tr>
+        <tr><td class="num-col">24</td><td><span class="chk">✓</span>Portal — pestaña MQTT: cambiar broker, puerto, usuario y password sin recompilar</td><td><span class="badge badge-done">Portal</span></td></tr>
+        <tr><td class="num-col">25</td><td><span class="chk">✓</span>Portal — pestaña Gateway: cambiar nombre y MQTT Client ID</td><td><span class="badge badge-done">Portal</span></td></tr>
+        <tr><td class="num-col">26</td><td><span class="chk">✓</span>Modo AP automático si ninguna red disponible — portal en 192.168.4.1</td><td><span class="badge badge-done">Portal</span></td></tr>
+        <tr><td class="num-col">27</td><td><span class="chk">✓</span>Credenciales WiFi/MQTT guardadas en NVS flash (persisten entre reinicios)</td><td><span class="badge badge-done">Portal</span></td></tr>
+        <tr><td class="num-col">28</td><td><span class="chk">✓</span>Display OLED gateway — IP, MQTT, último nodo, temp, RSSI, RX count</td><td><span class="badge badge-done">Firmware</span></td></tr>
+        <tr><td class="num-col">29</td><td><span class="chk">✓</span>IP fija 192.168.1.69 reservada en router (MAC 28:B2:BD:5D:BB:64)</td><td><span class="badge badge-done">Red</span></td></tr>
+        <tr><td class="num-col">30</td><td><span class="chk">✓</span>Script start_dataserv.ps1 — arranque único Windows: WSL2 + port forwarding + firewall</td><td><span class="badge badge-done">Windows</span></td></tr>
+        <tr><td class="num-col">31</td><td><span class="chk">✓</span>Port forwarding automático Windows → WSL2 puertos 1883, 8086, 3000, 3001</td><td><span class="badge badge-done">Windows</span></td></tr>
+        <tr><td class="num-col">32</td><td><span class="chk">✓</span>Reglas de firewall Windows para todos los puertos del stack</td><td><span class="badge badge-done">Windows</span></td></tr>
+        <tr><td class="num-col">33</td><td><span class="chk">✓</span>Gateway flasheado con firmware completo — portal accesible desde LAN</td><td><span class="badge badge-done">Firmware</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGE BREAK -->
+  <div class="page-break"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- SECCIÓN 2: PENDIENTES                                       -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">🔲 Tareas Pendientes <span class="fase">23 por completar</span></div>
+
+    <!-- FASE 1 -->
+    <p style="font-weight:700;color:#0096c7;margin:18px 0 8px;font-size:.9em;">FASE 1 — Verificación y Prueba RF Completa</p>
+    <table style="margin-bottom:18px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Prioridad</th></tr></thead>
+      <tbody>
+        <tr><td class="num-col">1.1</td><td>Verificar MQTT Conectado en portal tras ejecutar start_dataserv.ps1</td><td><span class="badge badge-p1">Alta</span></td></tr>
+        <tr><td class="num-col">1.2</td><td>Conectar nodo SLORA001 + DS18B20 y confirmar TX activo en monitor serial</td><td><span class="badge badge-p1">Alta</span></td></tr>
+        <tr><td class="num-col">1.3</td><td>Prueba RF completa: nodo → LoRa → gateway → MQTT → InfluxDB → Grafana live</td><td><span class="badge badge-p1">Alta</span></td></tr>
+        <tr><td class="num-col">1.4</td><td>Confirmar datos en tiempo real en Grafana dashboard dataserv-hvac</td><td><span class="badge badge-p1">Alta</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- FASE 2 -->
+    <p style="font-weight:700;color:#0096c7;margin:18px 0 8px;font-size:.9em;">FASE 2 — Portal Web (Funcionalidades Media Prioridad)</p>
+    <table style="margin-bottom:18px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Prioridad</th></tr></thead>
+      <tbody>
+        <tr><td class="num-col">2.1</td><td>Reinicio remoto desde portal (botón ESP.restart())</td><td><span class="badge badge-p2">Media</span></td></tr>
+        <tr><td class="num-col">2.2</td><td>Borrar configuración WiFi/MQTT guardada en NVS desde portal</td><td><span class="badge badge-p2">Media</span></td></tr>
+        <tr><td class="num-col">2.3</td><td>Log en vivo — WebSocket que muestra serial monitor en el navegador</td><td><span class="badge badge-p2">Media</span></td></tr>
+        <tr><td class="num-col">2.4</td><td>Password de acceso al portal para seguridad en campo</td><td><span class="badge badge-p2">Media</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- FASE 3 -->
+    <p style="font-weight:700;color:#0096c7;margin:18px 0 8px;font-size:.9em;">FASE 3 — Backend API REST</p>
+    <table style="margin-bottom:18px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Prioridad</th></tr></thead>
+      <tbody>
+        <tr><td class="num-col">3.1</td><td>GET /api/nodos — lista de nodos activos con último dato de InfluxDB</td><td><span class="badge badge-p2">Media</span></td></tr>
+        <tr><td class="num-col">3.2</td><td>GET /api/nodos/:id/historia — histórico de temperatura por nodo</td><td><span class="badge badge-p2">Media</span></td></tr>
+        <tr><td class="num-col">3.3</td><td>GET /api/status — estado del sistema backend</td><td><span class="badge badge-p2">Media</span></td></tr>
+        <tr><td class="num-col">3.4</td><td>Autenticación básica en API REST (Bearer token o API key)</td><td><span class="badge badge-p2">Media</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- FASE 4 -->
+    <p style="font-weight:700;color:#0096c7;margin:18px 0 8px;font-size:.9em;">FASE 4 — Infraestructura Jetson Nano</p>
+    <table style="margin-bottom:18px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Prioridad</th></tr></thead>
+      <tbody>
+        <tr><td class="num-col">4.1</td><td>Script install_jetson.sh — instalar stack completo en Jetson Nano</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">4.2</td><td>Script mount_ssd.sh — montar SSD USB 240GB como almacenamiento de datos</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">4.3</td><td>Migrar datos InfluxDB de WSL2 a Jetson Nano</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">4.4</td><td>Configurar arranque automático de servicios en Jetson (systemd)</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">4.5</td><td>Probar stack completo en Jetson Nano end-to-end</td><td><span class="badge badge-p3">Baja</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- FASE 5 -->
+    <p style="font-weight:700;color:#0096c7;margin:18px 0 8px;font-size:.9em;">FASE 5 — Nodos Adicionales y Sensores</p>
+    <table style="margin-bottom:18px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Prioridad</th></tr></thead>
+      <tbody>
+        <tr><td class="num-col">5.1</td><td>Firmware nodo SLORA002 con ACS712 (corriente) + DS18B20</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">5.2</td><td>Firmware nodo SLORA003 con sensor de presión + DS18B20</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">5.3</td><td>Calibración ACS712-30A en campo</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">5.4</td><td>Dashboard Grafana con múltiples nodos simultáneos</td><td><span class="badge badge-p3">Baja</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- FASE 6 -->
+    <p style="font-weight:700;color:#0096c7;margin:18px 0 8px;font-size:.9em;">FASE 6 — Edge AI / Alertas</p>
+    <table style="margin-bottom:18px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Prioridad</th></tr></thead>
+      <tbody>
+        <tr><td class="num-col">6.1</td><td>Detector de anomalías Python con datos históricos de InfluxDB</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">6.2</td><td>Sistema de alertas MQTT → notificación cuando temperatura fuera de rango</td><td><span class="badge badge-p3">Baja</span></td></tr>
+        <tr><td class="num-col">6.3</td><td>Modelo de predicción de fallo por patrones de temperatura</td><td><span class="badge badge-p3">Baja</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    DATASERV SA DE CV — Coahuila, México &nbsp;|&nbsp; Generado Abril 2026 &nbsp;|&nbsp; Responsable: GSALINAS
+  </div>
+
+</div>
+</body>
+</html>

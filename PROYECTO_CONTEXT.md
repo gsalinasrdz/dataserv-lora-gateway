@@ -1,0 +1,1 @@
+https://claude.ai/public/artifacts/48e8dc91-0b47-4147-98f5-27f39f109b9d

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.env
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# VSCode
+.vscode/
+
+# Dashboard secrets — nunca subir config con credenciales reales
+jetson/dashboard/config.json
+
+# Playwright
+.playwright-mcp/
+*.png
+
+# Misc
+*.log
+*.tmp

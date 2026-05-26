@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>DATASERV — Plan Setup Jetson Nano</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f7fa; color: #1a1a2e; font-size: 13px; }
+
+  .cover {
+    background: linear-gradient(135deg, #0d1117 0%, #1a2744 60%, #00b09b 100%);
+    color: white; padding: 60px 50px; min-height: 240px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .cover .logo  { font-size: 2.4em; font-weight: 900; color: #00e5cc; letter-spacing: 2px; }
+  .cover .sub   { font-size: 1.1em; color: #90e0ef; margin-top: 4px; }
+  .cover .title { font-size: 1.5em; font-weight: 700; color: white; margin-top: 20px; }
+  .cover .meta  { margin-top: 12px; font-size: .85em; color: #adb5bd; }
+  .cover .meta span { margin-right: 32px; }
+
+  .body { max-width: 920px; margin: 0 auto; padding: 32px 24px; }
+
+  /* Stats */
+  .stats { display: flex; gap: 14px; margin-bottom: 32px; flex-wrap: wrap; }
+  .stat { background: white; border-radius: 8px; padding: 14px 20px; flex: 1; min-width: 130px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); border-left: 4px solid #00b09b; }
+  .stat .num { font-size: 1.9em; font-weight: 800; color: #00897b; }
+  .stat .lbl { font-size: .75em; color: #6c757d; margin-top: 2px; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* Architecture box */
+  .arch { background: #0d1117; color: #e6edf3; border-radius: 10px; padding: 22px 26px;
+          margin-bottom: 28px; font-family: 'Consolas', monospace; font-size: .85em; line-height: 1.8; }
+  .arch .title { color: #00e5cc; font-weight: bold; margin-bottom: 12px; font-family: 'Segoe UI', sans-serif; font-size: .95em; }
+  .arch .hl  { color: #00e5cc; }
+  .arch .dim { color: #8b949e; }
+
+  /* Section */
+  .section { margin-bottom: 30px; }
+  .section-title {
+    font-size: 1em; font-weight: 700; color: white;
+    background: linear-gradient(90deg, #00897b, #00b09b);
+    padding: 10px 18px; border-radius: 6px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .fase { background: rgba(255,255,255,.2); border-radius: 4px; padding: 2px 8px; font-size: .78em; }
+  .section-note { font-size: .8em; color: #6c757d; margin-bottom: 10px; padding-left: 4px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; background: white;
+          border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.07);
+          margin-bottom: 8px; }
+  thead tr { background: #e8f5f3; }
+  th { text-align: left; padding: 9px 14px; font-size: .75em; text-transform: uppercase;
+       letter-spacing: .5px; color: #495057; border-bottom: 2px solid #b2dfdb; }
+  td { padding: 9px 14px; border-bottom: 1px solid #f1f3f5; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f0faf9; }
+
+  .num-col  { width: 42px; color: #adb5bd; font-size: .85em; }
+  .tag-col  { width: 115px; }
+  .time-col { width: 75px; color: #6c757d; font-size: .82em; }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: .73em; font-weight: 600; white-space: nowrap; }
+  .b-hw   { background: #fff3cd; color: #856404; }
+  .b-os   { background: #cce5ff; color: #004085; }
+  .b-net  { background: #d4edda; color: #155724; }
+  .b-svc  { background: #e2d9f3; color: #432874; }
+  .b-app  { background: #fde8d8; color: #7d3700; }
+  .b-test { background: #d1ecf1; color: #0c5460; }
+  .b-sec  { background: #f8d7da; color: #721c24; }
+
+  /* Command block */
+  .cmd { background: #0d1117; color: #79c0ff; border-radius: 6px; padding: 8px 14px;
+         font-family: 'Consolas', monospace; font-size: .82em; margin-top: 5px;
+         border-left: 3px solid #00e5cc; }
+
+  /* Warning box */
+  .warn { background: #fff8e1; border-left: 4px solid #ffc107; border-radius: 4px;
+          padding: 10px 14px; margin: 10px 0; font-size: .82em; color: #5d4037; }
+
+  /* Info box */
+  .info { background: #e3f2fd; border-left: 4px solid #2196f3; border-radius: 4px;
+          padding: 10px 14px; margin: 10px 0; font-size: .82em; color: #0d47a1; }
+
+  .page-break { page-break-before: always; }
+
+  .footer { text-align: center; margin-top: 40px; padding: 20px;
+            color: #adb5bd; font-size: .78em; border-top: 1px solid #dee2e6; }
+
+  @media print {
+    body { background: white; font-size: 11px; }
+    .cover,.section-title,.arch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .badge,.stat { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cmd { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table { box-shadow: none; border: 1px solid #dee2e6; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<div class="cover">
+  <div class="logo">DATASERV</div>
+  <div class="sub">Gateway LoRa HVAC — Infraestructura de Producción</div>
+  <div class="title">Plan de Setup — Jetson Nano 2GB</div>
+  <div class="meta">
+    <span>📍 DATASERV SA DE CV — Coahuila, México</span>
+    <span>👤 Responsable: GSALINAS</span>
+    <span>📅 Abril 2026</span>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="num">8</div><div class="lbl">Fases de setup</div></div>
+    <div class="stat"><div class="num">34</div><div class="lbl">Tareas totales</div></div>
+    <div class="stat"><div class="num">4</div><div class="lbl">Servicios a instalar</div></div>
+    <div class="stat"><div class="num">~4h</div><div class="lbl">Tiempo estimado</div></div>
+  </div>
+
+  <!-- ARQUITECTURA -->
+  <div class="arch">
+    <div class="title">Arquitectura objetivo en producción</div>
+    <span class="hl">[SLORA001]</span><span class="dim"> ──LoRa 915MHz──► </span><span class="hl">[Gateway HELTEC]</span><span class="dim"> ──WiFi──► </span><span class="hl">[Jetson Nano 2GB]</span><br>
+    <span class="dim"> DS18B20 GPIO26 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; IP fija LAN &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Mosquitto :1883</span><br>
+    <span class="dim"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; InfluxDB :8086</span><br>
+    <span class="dim"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Node.js GW :3000</span><br>
+    <span class="dim"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Grafana :3001</span><br>
+    <span class="dim"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; SSD USB 240GB → datos InfluxDB</span>
+  </div>
+
+  <!-- FASE 1 -->
+  <div class="section">
+    <div class="section-title">FASE 1 — Hardware y OS <span class="fase">~30 min</span></div>
+    <div class="section-note">Preparación física del Jetson Nano antes de encender por primera vez.</div>
+    <table>
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">1.1</td>
+          <td>
+            Flashear tarjeta microSD con imagen JetPack 4.6.x (Ubuntu 18.04 ARM64)<br>
+            <span class="cmd">Herramienta: balenaEtcher — imagen: jetson-nano-jp46-sd-card-image.zip</span>
+          </td>
+          <td><span class="badge b-hw">Hardware</span></td>
+          <td>15 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">1.2</td>
+          <td>Insertar microSD, conectar SSD USB 240GB, teclado, monitor HDMI y encender</td>
+          <td><span class="badge b-hw">Hardware</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">1.3</td>
+          <td>Completar asistente de configuración inicial: idioma, usuario, timezone (America/Monterrey)</td>
+          <td><span class="badge b-os">OS</span></td>
+          <td>10 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">1.4</td>
+          <td>
+            Actualizar sistema operativo<br>
+            <span class="cmd">sudo apt update && sudo apt upgrade -y</span>
+          </td>
+          <td><span class="badge b-os">OS</span></td>
+          <td>10 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">1.5</td>
+          <td>
+            Habilitar SSH para acceso remoto desde PC de desarrollo<br>
+            <span class="cmd">sudo systemctl enable ssh && sudo systemctl start ssh</span>
+          </td>
+          <td><span class="badge b-os">OS</span></td>
+          <td>2 min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="section">
+    <div class="section-title">FASE 2 — Red y IP Fija <span class="fase">~15 min</span></div>
+    <div class="section-note">El Jetson Nano debe tener IP fija en la red local para que el gateway HELTEC siempre lo encuentre.</div>
+    <table>
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">2.1</td>
+          <td>
+            Obtener MAC del Jetson Nano para reservar IP en router<br>
+            <span class="cmd">ip link show eth0 | grep ether</span>
+          </td>
+          <td><span class="badge b-net">Red</span></td>
+          <td>2 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">2.2</td>
+          <td>
+            Reservar IP fija en router (reemplaza la reserva actual del PC de desarrollo)<br>
+            Router → DHCP → Asignar IP fija a MAC del Jetson → IP: <strong>192.168.1.69</strong>
+          </td>
+          <td><span class="badge b-net">Red</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">2.3</td>
+          <td>
+            Verificar conectividad desde PC de desarrollo<br>
+            <span class="cmd">ping 192.168.1.69</span>
+          </td>
+          <td><span class="badge b-net">Red</span></td>
+          <td>2 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">2.4</td>
+          <td>
+            Configurar acceso SSH sin password (clave pública) desde PC de desarrollo<br>
+            <span class="cmd">ssh-keygen -t ed25519 &amp;&amp; ssh-copy-id gsali@192.168.1.69</span>
+          </td>
+          <td><span class="badge b-net">Red</span></td>
+          <td>5 min</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="warn">⚠️ Al mover la IP 192.168.1.69 al Jetson Nano, el firmware del gateway apuntará directamente al servidor de producción. El PC de desarrollo pasará a una IP diferente.</div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="section">
+    <div class="section-title">FASE 3 — SSD USB 240GB <span class="fase">~20 min</span></div>
+    <div class="section-note">Montar el SSD como almacenamiento persistente para datos de InfluxDB y logs.</div>
+    <table>
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">3.1</td>
+          <td>
+            Identificar el SSD USB conectado<br>
+            <span class="cmd">lsblk -o NAME,SIZE,TYPE,MOUNTPOINT</span>
+          </td>
+          <td><span class="badge b-hw">Hardware</span></td>
+          <td>2 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">3.2</td>
+          <td>
+            Formatear SSD en ext4 (solo primera vez)<br>
+            <span class="cmd">sudo mkfs.ext4 /dev/sda1 -L DATASERV-DATA</span>
+          </td>
+          <td><span class="badge b-os">OS</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">3.3</td>
+          <td>
+            Crear punto de montaje y montar SSD<br>
+            <span class="cmd">sudo mkdir -p /data && sudo mount /dev/sda1 /data</span>
+          </td>
+          <td><span class="badge b-os">OS</span></td>
+          <td>2 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">3.4</td>
+          <td>
+            Configurar montaje automático en /etc/fstab (persiste reinicios)<br>
+            <span class="cmd">echo "LABEL=DATASERV-DATA /data ext4 defaults,noatime 0 2" | sudo tee -a /etc/fstab</span>
+          </td>
+          <td><span class="badge b-os">OS</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">3.5</td>
+          <td>
+            Crear estructura de directorios en SSD<br>
+            <span class="cmd">sudo mkdir -p /data/influxdb /data/logs /data/backups && sudo chown -R $USER:$USER /data</span>
+          </td>
+          <td><span class="badge b-os">OS</span></td>
+          <td>2 min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- FASE 4 -->
+  <div class="section">
+    <div class="section-title">FASE 4 — Instalación de Dependencias <span class="fase">~30 min</span></div>
+    <table>
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">4.1</td>
+          <td>
+            Instalar Node.js 20 LTS via nvm (ARM64)<br>
+            <span class="cmd">curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash</span>
+            <span class="cmd">source ~/.bashrc && nvm install 20 && nvm use 20</span>
+          </td>
+          <td><span class="badge b-app">Runtime</span></td>
+          <td>10 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">4.2</td>
+          <td>
+            Instalar PM2 para gestión de procesos Node.js<br>
+            <span class="cmd">npm install -g pm2 && pm2 startup</span>
+          </td>
+          <td><span class="badge b-app">Runtime</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">4.3</td>
+          <td>
+            Instalar Python 3 + pip (detector anomalías futura)<br>
+            <span class="cmd">sudo apt install -y python3-pip python3-venv</span>
+          </td>
+          <td><span class="badge b-app">Runtime</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">4.4</td>
+          <td>
+            Instalar herramientas de sistema: git, curl, jq<br>
+            <span class="cmd">sudo apt install -y git curl jq</span>
+          </td>
+          <td><span class="badge b-os">OS</span></td>
+          <td>3 min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FASE 5 -->
+  <div class="section">
+    <div class="section-title">FASE 5 — Instalación de Servicios <span class="fase">~60 min</span></div>
+
+    <p style="font-weight:700;color:#00897b;margin:14px 0 8px;font-size:.88em;">5A — Mosquitto MQTT</p>
+    <table style="margin-bottom:16px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">5.1</td>
+          <td>
+            Instalar Mosquitto 2.x<br>
+            <span class="cmd">sudo apt install -y mosquitto mosquitto-clients</span>
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">5.2</td>
+          <td>
+            Crear usuario MQTT dataserv_gw con password gateway_secure_123<br>
+            <span class="cmd">sudo mosquitto_passwd -c /etc/mosquitto/passwd dataserv_gw</span>
+          </td>
+          <td><span class="badge b-sec">Seguridad</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">5.3</td>
+          <td>
+            Configurar /etc/mosquitto/conf.d/dataserv.conf con listener 1883 + autenticación<br>
+            <span class="cmd">listener 1883 &nbsp;|&nbsp; allow_anonymous false &nbsp;|&nbsp; password_file /etc/mosquitto/passwd</span>
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">5.4</td>
+          <td>
+            Habilitar y verificar servicio<br>
+            <span class="cmd">sudo systemctl enable mosquitto && sudo systemctl start mosquitto</span>
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>2 min</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="font-weight:700;color:#00897b;margin:14px 0 8px;font-size:.88em;">5B — InfluxDB 2.x (ARM64)</p>
+    <table style="margin-bottom:16px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">5.5</td>
+          <td>
+            Instalar InfluxDB 2.x para ARM64<br>
+            <span class="cmd">wget https://dl.influxdata.com/influxdb/releases/influxdb2-2.7.x-arm64.deb</span>
+            <span class="cmd">sudo dpkg -i influxdb2-2.7.x-arm64.deb</span>
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>10 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">5.6</td>
+          <td>
+            Configurar engine-path en SSD: /data/influxdb<br>
+            <span class="cmd">Editar /etc/influxdb/config.toml → engine-path = "/data/influxdb/engine"</span>
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">5.7</td>
+          <td>
+            Setup inicial: org=dataserv, bucket=hvac_data, usuario admin<br>
+            <span class="cmd">influx setup --org dataserv --bucket hvac_data --username admin --retention 0</span>
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">5.8</td>
+          <td>
+            Guardar token de acceso en archivo .env del proyecto<br>
+            <span class="cmd">influx auth list → copiar token → guardar en ~/dataserv-lora-gateway/.env</span>
+          </td>
+          <td><span class="badge b-sec">Seguridad</span></td>
+          <td>3 min</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="font-weight:700;color:#00897b;margin:14px 0 8px;font-size:.88em;">5C — Grafana</p>
+    <table style="margin-bottom:16px">
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">5.9</td>
+          <td>
+            Instalar Grafana para ARM64<br>
+            <span class="cmd">sudo apt install -y grafana</span> (via repositorio oficial Grafana)
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">5.10</td>
+          <td>
+            Configurar puerto 3001 en /etc/grafana/grafana.ini (http_port = 3001)<br>
+            <span class="cmd">sudo nano /etc/grafana/grafana.ini → [server] http_port = 3001</span>
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">5.11</td>
+          <td>
+            Habilitar servicio y verificar acceso en http://192.168.1.69:3001<br>
+            <span class="cmd">sudo systemctl enable grafana-server && sudo systemctl start grafana-server</span>
+          </td>
+          <td><span class="badge b-svc">Servicio</span></td>
+          <td>3 min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- FASE 6 -->
+  <div class="section">
+    <div class="section-title">FASE 6 — Deploy Aplicación Node.js <span class="fase">~20 min</span></div>
+    <table>
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">6.1</td>
+          <td>
+            Clonar repositorio del proyecto en Jetson Nano<br>
+            <span class="cmd">git clone https://github.com/DATASERV/dataserv-lora-gateway.git ~/dataserv-lora-gateway</span>
+          </td>
+          <td><span class="badge b-app">App</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">6.2</td>
+          <td>
+            Instalar dependencias Node.js<br>
+            <span class="cmd">cd ~/dataserv-lora-gateway && npm install</span>
+          </td>
+          <td><span class="badge b-app">App</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">6.3</td>
+          <td>
+            Crear archivo .env con credenciales InfluxDB (token, org, bucket)<br>
+            <span class="cmd">INFLUXDB_TOKEN=xxx INFLUXDB_ORG=dataserv INFLUXDB_BUCKET=hvac_data</span>
+          </td>
+          <td><span class="badge b-sec">Seguridad</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">6.4</td>
+          <td>
+            Lanzar gateway Node.js con PM2<br>
+            <span class="cmd">pm2 start ecosystem.config.js && pm2 save</span>
+          </td>
+          <td><span class="badge b-app">App</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">6.5</td>
+          <td>
+            Verificar proceso activo y logs<br>
+            <span class="cmd">pm2 list && pm2 logs dataserv-gateway --lines 20</span>
+          </td>
+          <td><span class="badge b-test">Prueba</span></td>
+          <td>3 min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- FASE 7 -->
+  <div class="section">
+    <div class="section-title">FASE 7 — Migración de Datos y Grafana <span class="fase">~30 min</span></div>
+    <table>
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">7.1</td>
+          <td>
+            Exportar datos históricos de InfluxDB desde WSL2<br>
+            <span class="cmd">influx backup /tmp/influx-backup --org dataserv</span>
+          </td>
+          <td><span class="badge b-app">Migración</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">7.2</td>
+          <td>
+            Transferir backup al Jetson Nano via SCP<br>
+            <span class="cmd">scp -r /tmp/influx-backup gsali@192.168.1.69:/tmp/</span>
+          </td>
+          <td><span class="badge b-app">Migración</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">7.3</td>
+          <td>
+            Restaurar datos en InfluxDB del Jetson Nano<br>
+            <span class="cmd">influx restore /tmp/influx-backup --org dataserv</span>
+          </td>
+          <td><span class="badge b-app">Migración</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">7.4</td>
+          <td>
+            Importar dashboard Grafana dataserv-hvac (exportar JSON desde WSL2 e importar en Jetson)<br>
+            <span class="cmd">Grafana → Dashboards → Export JSON → transferir → Import en Jetson</span>
+          </td>
+          <td><span class="badge b-app">Migración</span></td>
+          <td>10 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">7.5</td>
+          <td>
+            Actualizar firmware gateway HELTEC: MQTT_HOST → IP Jetson Nano (192.168.1.69)<br>
+            <span class="cmd">firmware/gateway/include/config.h → #define MQTT_HOST "192.168.1.69"</span>
+          </td>
+          <td><span class="badge b-app">Firmware</span></td>
+          <td>5 min</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="info">ℹ️ Si el Jetson Nano hereda la IP 192.168.1.69, no es necesario cambiar el firmware — el gateway seguirá apuntando a la misma IP.</div>
+  </div>
+
+  <!-- FASE 8 -->
+  <div class="section">
+    <div class="section-title">FASE 8 — Verificación y Prueba Final <span class="fase">~30 min</span></div>
+    <table>
+      <thead><tr><th class="num-col">#</th><th>Tarea</th><th class="tag-col">Tipo</th><th class="time-col">Tiempo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num-col">8.1</td>
+          <td>Verificar todos los servicios activos: Mosquitto, InfluxDB, Node.js, Grafana</td>
+          <td><span class="badge b-test">Prueba</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">8.2</td>
+          <td>
+            Prueba MQTT desde PC: publicar mensaje de prueba y verificar recepción<br>
+            <span class="cmd">mosquitto_pub -h 192.168.1.69 -u dataserv_gw -P gateway_secure_123 -t test -m "hola"</span>
+          </td>
+          <td><span class="badge b-test">Prueba</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">8.3</td>
+          <td>Encender nodo SLORA001 y gateway HELTEC — verificar recepción LoRa en serial del gateway</td>
+          <td><span class="badge b-test">Prueba</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">8.4</td>
+          <td>Verificar dato llegando a InfluxDB via portal Node.js en http://192.168.1.69:3000</td>
+          <td><span class="badge b-test">Prueba</span></td>
+          <td>3 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">8.5</td>
+          <td>Verificar dashboard Grafana con datos en tiempo real en http://192.168.1.69:3001/d/dataserv-hvac</td>
+          <td><span class="badge b-test">Prueba</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">8.6</td>
+          <td>
+            Simular corte de luz: apagar y encender Jetson Nano, verificar que todos los servicios arrancan solos<br>
+            <span class="cmd">sudo reboot → esperar 2 min → verificar servicios</span>
+          </td>
+          <td><span class="badge b-test">Prueba</span></td>
+          <td>5 min</td>
+        </tr>
+        <tr>
+          <td class="num-col">8.7</td>
+          <td>Documentar IP, credenciales y URLs finales del sistema en producción</td>
+          <td><span class="badge b-os">Doc</span></td>
+          <td>5 min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- RESUMEN FINAL -->
+  <div style="background:white;border-radius:10px;padding:22px 26px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:20px;">
+    <p style="font-weight:700;font-size:1em;color:#00897b;margin-bottom:14px;">URLs del sistema en producción</p>
+    <table style="box-shadow:none;">
+      <tbody>
+        <tr><td style="width:140px;color:#6c757d;">MQTT Broker</td><td><code>mqtt://192.168.1.69:1883</code></td><td style="color:#6c757d;">user: dataserv_gw</td></tr>
+        <tr><td style="color:#6c757d;">InfluxDB</td><td><code>http://192.168.1.69:8086</code></td><td style="color:#6c757d;">org: dataserv / bucket: hvac_data</td></tr>
+        <tr><td style="color:#6c757d;">Node.js Gateway</td><td><code>http://192.168.1.69:3000</code></td><td style="color:#6c757d;">API REST + WebSocket</td></tr>
+        <tr><td style="color:#6c757d;">Grafana</td><td><code>http://192.168.1.69:3001</code></td><td style="color:#6c757d;">admin / admin</td></tr>
+        <tr><td style="color:#6c757d;">Dashboard HVAC</td><td><code>http://192.168.1.69:3001/d/dataserv-hvac</code></td><td style="color:#6c757d;">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    DATASERV SA DE CV — Coahuila, México &nbsp;|&nbsp; Generado Abril 2026 &nbsp;|&nbsp; Responsable: GSALINAS
+  </div>
+
+</div>
+</body>
+</html>

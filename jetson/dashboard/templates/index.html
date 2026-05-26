@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DATASERV HVAC</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>■ DATASERV HVAC CONTROL</h1>
+    <div class="subtitle" id="last-update">Cargando...</div>
+  </div>
+  <nav>
+    <a href="/historial">Ver historial →</a>
+  </nav>
+</header>
+
+{% if alertas_activas %}
+<div class="alert-banner">
+  ⚠️ ALERTAS ACTIVAS:
+  {% for a in alertas_activas %}
+    {{ a.nodo_id }} {{ a.nombre }} ({{ a.alerts | join(', ') }}){% if not loop.last %} · {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>
+  <div class="nodes-grid" id="nodes-grid">
+    {% for nodo_id, cfg in nodos_cfg.items() %}
+      {% set data = nodos[nodo_id] %}
+      {% set is_offline = data is none %}
+      {% set has_alert = nodo_id in alertas_ids %}
+      <div class="node-card {% if is_offline %}offline{% elif has_alert %}alert{% endif %}"
+           id="card-{{ nodo_id }}">
+        <div class="led {% if is_offline %}offline{% elif has_alert %}alert{% else %}ok{% endif %}"
+             id="led-{{ nodo_id }}"></div>
+        <div class="node-id">{{ nodo_id }}</div>
+        <div class="node-name">{{ cfg.nombre }}</div>
+        <div class="node-temp {% if is_offline %}offline{% elif has_alert %}alert{% endif %}"
+             id="temp-{{ nodo_id }}">
+          {% if is_offline %}--.-{% else %}{{ "%.1f"|format(data.temperatura) }}{% endif %}
+        </div>
+        <div style="font-size:10px;color:#64ffda">°C</div>
+        {% if not is_offline %}
+        <div class="node-signal" id="signal-{{ nodo_id }}">
+          {{ data.rssi }} dBm · {{ "%.1f"|format(data.snr) }} dB
+        </div>
+        {% endif %}
+        <div class="node-status {% if is_offline %}offline{% elif has_alert %}alert{% else %}ok{% endif %}"
+             id="status-{{ nodo_id }}">
+          {% if is_offline %}⊘ OFFLINE{% elif has_alert %}⚠ ALERTA{% else %}● NORMAL{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="chart-container">
+    <h2>TENDENCIA TEMPERATURA — ÚLTIMAS 2 HORAS</h2>
+    <div class="chart-wrapper">
+      <canvas id="tempChart"></canvas>
+    </div>
+  </div>
+</main>
+
+<script>
+const NODO_COLORS = {
+  SLORA001: '#64ffda', SLORA002: '#7eb8f7',
+  SLORA003: '#c792ea', SLORA004: '#ff5252', SLORA005: '#ffcb6b'
+};
+const NODOS = {{ nodos_cfg.keys() | list | tojson }};
+
+const ctx = document.getElementById('tempChart').getContext('2d');
+const chart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: [],
+    datasets: NODOS.map(id => ({
+      label: id,
+      data: [],
+      borderColor: NODO_COLORS[id] || '#ffffff',
+      backgroundColor: (NODO_COLORS[id] || '#ffffff') + '22',
+      borderWidth: 1.5,
+      pointRadius: 0,
+      tension: 0.3,
+      fill: false
+    }))
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#888', font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: '#555', maxTicksLimit: 8 }, grid: { color: '#333' } },
+      y: { ticks: { color: '#888' }, grid: { color: '#333' } }
+    }
+  }
+});
+
+async function loadHistory() {
+  const histories = await Promise.all(
+    NODOS.map(id => fetch(`/api/historial/${id}?horas=2`).then(r => r.json()))
+  );
+  const labels = histories[0].map(p => p.time.substring(11, 16));
+  chart.data.labels = labels;
+  histories.forEach((hist, i) => {
+    chart.data.datasets[i].data = hist.map(p => p.temperatura);
+  });
+  chart.update();
+}
+
+async function refreshStatus() {
+  try {
+    const data = await fetch('/api/status').then(r => r.json());
+    const now = new Date().toLocaleTimeString('es-MX');
+    document.getElementById('last-update').textContent = `Última actualización: ${now}`;
+    for (const [nodo_id, d] of Object.entries(data)) {
+      if (!d) continue;
+      const tempEl = document.getElementById(`temp-${nodo_id}`);
+      const signalEl = document.getElementById(`signal-${nodo_id}`);
+      if (tempEl) tempEl.textContent = d.temperatura.toFixed(1);
+      if (signalEl) signalEl.textContent = `${d.rssi} dBm · ${d.snr.toFixed(1)} dB`;
+    }
+  } catch(e) { console.error('Error refreshing:', e); }
+}
+
+loadHistory();
+refreshStatus();
+setInterval(refreshStatus, 30000);
+setInterval(loadHistory, 120000);
+</script>
+</body>
+</html>

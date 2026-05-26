@@ -1,0 +1,24 @@
+{
+  "influxdb": {
+    "url": "http://localhost:8086",
+    "db": "dataserv"
+  },
+  "nodos": {
+    "SLORA001": { "nombre": "Ambiente",   "temp_min": 10,  "temp_max": 45, "rssi_min": -100, "timeout_min": 5 },
+    "SLORA002": { "nombre": "Inyección",  "temp_min":  0,  "temp_max": 30, "rssi_min": -100, "timeout_min": 5 },
+    "SLORA003": { "nombre": "Líquido",    "temp_min": -10, "temp_max": 30, "rssi_min": -100, "timeout_min": 5 },
+    "SLORA004": { "nombre": "Vapor",      "temp_min": -20, "temp_max": 20, "rssi_min": -100, "timeout_min": 5 },
+    "SLORA005": { "nombre": "Exterior",   "temp_min":   0, "temp_max": 50, "rssi_min": -100, "timeout_min": 5 }
+  },
+  "alertas": {
+    "intervalo_seg": 60
+  },
+  "email": {
+    "smtp_host": "mail.tudominio.com",
+    "smtp_port": 587,
+    "user": "alertas@tudominio.com",
+    "password": "TU_PASSWORD_AQUI",
+    "from": "alertas@tudominio.com",
+    "to": ["destinatario@gmail.com"]
+  }
+}

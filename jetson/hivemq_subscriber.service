@@ -1,0 +1,17 @@
+[Unit]
+Description=DATASERV HiveMQ Subscriber — LoRa to InfluxDB bridge
+After=network-online.target influxdb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dataserv
+WorkingDirectory=/data
+ExecStart=/usr/bin/python3 /data/hivemq_subscriber.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

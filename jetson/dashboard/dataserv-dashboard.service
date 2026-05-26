@@ -1,0 +1,16 @@
+[Unit]
+Description=DATASERV HVAC Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=dataserv
+WorkingDirectory=/data/dashboard
+ExecStart=/usr/bin/python3.8 -m uvicorn main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
